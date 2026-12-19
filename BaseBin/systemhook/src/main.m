@@ -2022,7 +2022,8 @@ static long Get_tersafe_base() {
         
         long linshiptr = (long)_dyld_get_image_vmaddr_slide(i);
         
-        if([res hasSuffix:@"tersafe"])// && linshiptr < 0x100000000
+        //if([res hasSuffix:@"tersafe"])// && linshiptr < 0x100000000
+		if([res hasSuffix:@"anogs"])// && linshiptr < 0x100000000
         {
             //continue;
             return linshiptr;
@@ -3710,7 +3711,7 @@ void* duquthread(void* aa)
 
 		NSLog(@"小罪ADD: systemhook: hooked_launch_method: 抹除selfdylibadd：%lx succedd！Read_Long(selfdylibadd+0x10):%lx",selfdylibadd,Read_Long(selfdylibadd+0x10));
 
-		initbreakpoint();
+		//initbreakpoint();
 
 		/*
 		long linshitersafe = tersafeadd+0x2AA880;
@@ -3724,6 +3725,22 @@ void* duquthread(void* aa)
 	    forcewritenew(linshitersafe, CFSwapInt32(0x00002103));
 	    NSLog(@"小罪ADD: systemhook : linshitersafe SUCCESS !Read_Int(linshitersafe) :0x%x,,linshitersafe:0x%lx",Read_Int(linshitersafe),linshitersafe);
 		*/
+
+		uint64_t yueyuptr2=  (uint64_t)(tersafeadd + 0x2C3500);
+		int yueyuptr2count = Read_Int(yueyuptr2);
+		if( yueyuptr2count != 1)
+		{
+			forcewritenew(yueyuptr2,1);
+			NSLog(@"小罪ADD: ensurereporter: yueyuptr2: 0x%llx ,yueyuptr2count: %d", yueyuptr2,yueyuptr2count);
+		}
+	
+		uint64_t yueyuptr3=  (uint64_t)(tersafeadd + 0x2C3508);
+		long yueyuptr3count = Read_Long(yueyuptr3);
+		if( yueyuptr3count != 0)
+		{
+			forcewritenewlong(yueyuptr3,0);
+			NSLog(@"小罪ADD: ensurereporter: yueyuptr3: 0x%llx ,yueyuptr3count: %lx", yueyuptr3,yueyuptr3count);
+		}
 		
 }	
 
@@ -11015,7 +11032,7 @@ if (load_executable_path() == 0)
 		ret = DobbyHook(xpc_dictionary_create_empty,(void *)hooked_xpc_dictionary_create_empty,(void **)&orig_xpc_dictionary_create_empty);
 		NSLog(@"小罪ADD: [Dobby] hook hooked_xpc_dictionary_create_empty: %s", ret == 0 ? "success" : "failed");
 
-		/*
+		
 		ret = DobbyHook((void *)stat, (void *)hooked_stat, (void **)&orig_stat);
         NSLog(@"小罪ADD: [Dobby] hook stat: %s", ret == 0 ? "success" : "failed");
 
@@ -11049,9 +11066,6 @@ if (load_executable_path() == 0)
 
 		//ret = DobbyHook((void *)dladdr, (void *)hooked_dladdr, (void **)&orig_dladdr); //这个好像也会直接三方
 		//NSLog(@"小罪ADD: [Dobby] hook dladdr: %s", ret == 0 ? "success" : "failed");
-		
-		*/
-		
 
 		ret = DobbyHook((void *)proc_regionfilename, (void *)hooked_proc_regionfilename, (void **)&orig_proc_regionfilename);
 		NSLog(@"小罪ADD: [Dobby] hook proc_regionfilename: %s", ret == 0 ? "success" : "failed");
@@ -11092,8 +11106,8 @@ if (load_executable_path() == 0)
 		//ret = DobbyHook((void *)mmap, (void*)hooked_mmap, (void**)&original_mmap);
 		//NSLog(@"小罪ADD: [Dobby] hook hooked_mmap: %s", ret == 0 ? "success" : "failed");
 
-		ret = DobbyHook((void *)mprotect, (void*)hooked_mprotect, (void**)&original_mprotect);
-		NSLog(@"小罪ADD: [Dobby] hook hooked_mprotect: %s", ret == 0 ? "success" : "failed");
+		//ret = DobbyHook((void *)mprotect, (void*)hooked_mprotect, (void**)&original_mprotect);
+		//NSLog(@"小罪ADD: [Dobby] hook hooked_mprotect: %s", ret == 0 ? "success" : "failed");
 
 		//void *memset_ptr = (void *)(tersafeadd+0x249B0C);
 		//ret = DobbyHook(memset_ptr, (void*)hooked_memset, (void**)&original_memset);
@@ -11225,6 +11239,7 @@ if (load_executable_path() == 0)
 		passptrmov0(tersafehookptr26);
 		*/
 
+		/*
 		long kgvmp_dyadd = 0;
 		while(!kgvmp_dyadd)
 		{
@@ -11238,7 +11253,8 @@ if (load_executable_path() == 0)
 		void *startInitMainFlow_reprovideDelegate_ptr = (void *)(Imageaddress+0xE3BCCC0);
 		ret = DobbyHook(startInitMainFlow_reprovideDelegate_ptr, (void *)hooked_startInitMainFlow_reprovideDelegate, (void **)&original_startInitMainFlow_reprovideDelegate);
 		NSLog(@"小罪ADD: [Dobby] hook startInitMainFlow_reprovideDelegate_ptr: %s", ret == 0 ? "success" : "failed");
-
+		*/
+		
 		/*
 		void *GetDataFromTGPA_ptr = (void *)(Imageaddress+0xE3B4F40);
 		ret = DobbyHook(GetDataFromTGPA_ptr, (void *)hooked_GetDataFromTGPA, (void **)&original_GetDataFromTGPA);
@@ -11258,7 +11274,8 @@ if (load_executable_path() == 0)
 		ret = DobbyHook(TssSDKDelReportData3_ptr, (void *)hooked_TssSDKDelReportData3, (void **)&original_TssSDKDelReportData3);
 		NSLog(@"小罪ADD: [Dobby] hook hooked_TssSDKDelReportData3: %s", ret == 0 ? "success" : "failed");
 		*/
-		
+
+		/*
 		void * kgvmp_dy_dispatch_once_ptr = (void *)(kgvmp_dyadd+0xCFCE0);
 		ret = DobbyHook(kgvmp_dy_dispatch_once_ptr, (void *)hooked_dispatch_once_kgvmp_dy, (void **)&original_dispatch_once_kgvmp_dy);
 		NSLog(@"小罪ADD: [Dobby] hook kgvmp_dy_dispatch_once_ptr: %s", ret == 0 ? "success" : "failed");
@@ -11271,7 +11288,8 @@ if (load_executable_path() == 0)
 		void * kgvmp_dy_dispatch_once_f_ptr = (void *)(kgvmp_dyadd+0xCFCEC);
 		ret = DobbyHook(kgvmp_dy_dispatch_once_f_ptr, (void *)hooked__dispatch_once_f, (void **)&orig__dispatch_once_f);
 		NSLog(@"小罪ADD: [Dobby] hook kgvmp_dy_dispatch_once_f_ptr: %s", ret == 0 ? "success" : "failed");
-
+		*/
+		
 		/*
 		void *TssSDKGetReportData2_ptr = (void *)(Imageaddress+0xE3B4D90);
 		ret = DobbyHook(TssSDKGetReportData2_ptr, (void *)hooked_TssSDKGetReportData2, (void **)&original_TssSDKGetReportData2);
