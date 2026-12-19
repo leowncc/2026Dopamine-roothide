@@ -10169,6 +10169,7 @@ kern_return_t replaced_thread_get_state(
     return kr;
 }
 
+/*
 // 定义原函数类型
 typedef kern_return_t (*my_task_info_func_t)(
     task_name_t target_task,
@@ -10176,6 +10177,9 @@ typedef kern_return_t (*my_task_info_func_t)(
     task_info_t task_info_out,
     mach_msg_type_number_t *task_info_outCnt
 );
+*/
+
+typedef kern_return_t (*my_task_info_func_t)(task_name_t, task_flavor_t, task_info_t, mach_msg_type_number_t *);
 
 // 全局原函数指针
 static my_task_info_func_t original_task_info = NULL;
