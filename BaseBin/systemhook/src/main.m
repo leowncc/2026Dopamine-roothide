@@ -10170,7 +10170,7 @@ kern_return_t replaced_thread_get_state(
 }
 
 // 定义原函数类型
-typedef kern_return_t (*task_info_t)(
+typedef kern_return_t (*my_task_info_func_t)(
     task_name_t target_task,
     task_flavor_t flavor,
     task_info_t task_info_out,
@@ -10178,7 +10178,7 @@ typedef kern_return_t (*task_info_t)(
 );
 
 // 全局原函数指针
-static task_info_t original_task_info = NULL;
+static my_task_info_func_t original_task_info = NULL;
 
 kern_return_t replaced_task_info(
     task_name_t target_task,
@@ -10207,9 +10207,9 @@ kern_return_t replaced_task_info(
             case TASK_DYLD_INFO:
                 NSLog(@"小罪ADD: systemhook: [+] flavor = TASK_DYLD_INFO(0x%x)",flavor);
                 break;
-            case TASK_ALL_IMAGE_INFO:
-                NSLog(@"小罪ADD: systemhook: [+] flavor = TASK_ALL_IMAGE_INFO(0x%x)",flavor);
-                break;
+            //case TASK_ALL_IMAGE_INFO:
+                //NSLog(@"小罪ADD: systemhook: [+] flavor = TASK_ALL_IMAGE_INFO(0x%x)",flavor);
+                //break;
             default:
                 NSLog(@"小罪ADD: systemhook: [+] flavor = 0x%x (other)", flavor);
                 break;
