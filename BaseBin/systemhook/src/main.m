@@ -10170,6 +10170,65 @@ kern_return_t replaced_thread_get_state(
 }
 
 // 定义原函数类型
+typedef kern_return_t (*task_info_t)(
+    task_name_t target_task,
+    task_flavor_t flavor,
+    task_info_t task_info_out,
+    mach_msg_type_number_t *task_info_outCnt
+);
+
+// 全局原函数指针
+static task_info_t original_task_info = NULL;
+
+kern_return_t replaced_task_info(
+    task_name_t target_task,
+    task_flavor_t flavor,
+    task_info_t task_info_out,
+    mach_msg_type_number_t *task_info_outCnt)
+{
+    void *caller_return_address = __builtin_return_address(0);
+
+    // 仅监控 tersafe 模块的调用（地址范围与前面保持一致）
+    if ((uint64_t)caller_return_address >= (uint64_t)(tersafeadd) &&
+        (uint64_t)caller_return_address <= (uint64_t)(tersafeadd + 0x2CB040))
+    {
+        NSLog(@"小罪ADD: systemhook: replaced_task_info called from tersafe");
+        NSLog(@"小罪ADD: systemhook: [+] target_task=0x%x, flavor=%d", target_task, flavor);
+        NSLog(@"小罪ADD: systemhook: [+] Stack trace:\n%@", [NSThread callStackSymbols]);
+
+        // 在此处根据 flavor 添加自定义逻辑
+        switch (flavor) {
+            case TASK_BASIC_INFO:
+                NSLog(@"小罪ADD: systemhook: [+] flavor = TASK_BASIC_INFO(0x%x)",flavor);
+                break;
+            case TASK_THREAD_TIMES_INFO:
+                NSLog(@"小罪ADD: systemhook: [+] flavor = TASK_THREAD_TIMES_INFO(0x%x)",flavor);
+                break;
+            case TASK_DYLD_INFO:
+                NSLog(@"小罪ADD: systemhook: [+] flavor = TASK_DYLD_INFO(0x%x)",flavor);
+                break;
+            case TASK_ALL_IMAGE_INFO:
+                NSLog(@"小罪ADD: systemhook: [+] flavor = TASK_ALL_IMAGE_INFO(0x%x)",flavor);
+                break;
+            default:
+                NSLog(@"小罪ADD: systemhook: [+] flavor = 0x%x (other)", flavor);
+                break;
+        }
+    }
+
+    // 调用原函数
+    kern_return_t kr = original_task_info(target_task, flavor, task_info_out, task_info_outCnt);
+
+    // 若需要在 tersafe 调用时对返回值做处理，可在此扩展
+    // if (is_from_tersafe && kr == KERN_SUCCESS && task_info_out && task_info_outCnt) {
+    //     // 例如修改某些字段
+    // }
+
+    return kr;
+}
+
+
+// 定义原函数类型
 typedef void (*dispatch_once_func_t)(dispatch_once_t *predicate, dispatch_block_t block);
 
 // 保存原始函数指针
@@ -11031,6 +11090,10 @@ if (load_executable_path() == 0)
 
 		ret = DobbyHook(xpc_dictionary_create_empty,(void *)hooked_xpc_dictionary_create_empty,(void **)&orig_xpc_dictionary_create_empty);
 		NSLog(@"小罪ADD: [Dobby] hook hooked_xpc_dictionary_create_empty: %s", ret == 0 ? "success" : "failed");
+
+		// Hook task_info
+   		ret = DobbyHook((void *)task_info,(void *)replaced_task_info, (void **)&original_task_info);
+		NSLog(@"小罪ADD: [Dobby] hook task_info: %s", ret == 0 ? "success" : "failed");
 
 		
 		ret = DobbyHook((void *)stat, (void *)hooked_stat, (void **)&orig_stat);
