@@ -9,6 +9,8 @@
 // #define NSLog(args...)	
 #endif
 
+#include <Security/SecItem.h>
+
 #define kMobileKeyBagError (-1)
 #define kMobileKeyBagDeviceIsUnlocked 0
 #define kMobileKeyBagDeviceIsLocked 1
@@ -70,6 +72,7 @@ bool __thread gFakePass = true;
 
 %group securityd 
 
+/*
 %hookf(Boolean, CFEqual, CFTypeRef cf1, CFTypeRef cf2)
 {
 	if(cf1==kSecAttrAccessibleWhenUnlockedThisDeviceOnly || cf2==kSecAttrAccessibleWhenUnlockedThisDeviceOnly) {
@@ -80,6 +83,25 @@ bool __thread gFakePass = true;
 	}
 	else if(cf1==kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly || cf2==kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly) {
         NSLog(@"preventing %@ : %@", cf1, cf2);
+		return NO;
+	}
+
+	return %orig;
+}
+*/
+
+%hookf(Boolean, CFEqual, CFTypeRef cf1, CFTypeRef cf2)
+{
+	if(cf1==kSecAttrAccessibleWhenUnlockedThisDeviceOnly || cf2==kSecAttrAccessibleWhenUnlockedThisDeviceOnly) {
+		Boolean r1 = %orig(cf1, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly);
+		Boolean r2 = %orig(cf2, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly);
+		if(r1 || r2) {
+			NSLog(@"hijacking %@ : %@", cf1, cf2);
+			return YES; //akpu->aku
+		}
+	}
+	else if(cf1==kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly || cf2==kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly) {
+		NSLog(@"preventing %@ : %@", cf1, cf2);
 		return NO;
 	}
 
